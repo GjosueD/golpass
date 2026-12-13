@@ -1,3 +1,5 @@
+import { prepararCompra } from './compra.js'
+
 const buscar = selector => document.querySelector(selector)
 const dinero = centavos => '$' + (centavos / 100).toFixed(2)
 const cantidad = buscar('#cantidad')
@@ -12,6 +14,8 @@ function elegir(zona) {
   function calcular() {
     const n = cantidad.valueAsNumber
     const valido = Number.isInteger(n) && n >= 1 && n <= zona.disponibles
+    buscar('#confirmar').disabled = !valido
+    buscar('#error-compra').textContent = ''
     menos.disabled = !valido || n === 1
     mas.disabled = !valido || n === zona.disponibles
     buscar('#limite').textContent = valido ? '' : zona.disponibles === 1
@@ -26,7 +30,7 @@ function elegir(zona) {
   calcular()
 }
 
-export function mostrarLocalidades(evento, cuando, administrador) {
+export function mostrarLocalidades(evento, cuando, administrador, compra) {
   buscar('#titulo-seleccion').textContent = evento.local + ' vs. ' + evento.visitante
   buscar('#datos-evento').textContent = cuando + ' · ' + evento.estadio
   opciones.replaceChildren()
@@ -56,7 +60,11 @@ export function mostrarLocalidades(evento, cuando, administrador) {
     fila.append(titulo, precio)
     opciones.append(fila)
   }
-  if (!administrador && primera) elegir(primera)
+  buscar('#error-compra').textContent = ''
+  if (!administrador && primera) {
+    elegir(primera)
+    prepararCompra(evento, cuando, compra)
+  }
   ventana.showModal()
 }
 

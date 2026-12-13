@@ -63,8 +63,9 @@
     <span class="etiqueta">Administración</span>
     <h2 id="titulo-alta">Nuevo partido</h2>
     <div class="dos">
-      <label>Equipo local<input name="local" maxlength="80" placeholder="Ej. Liga de Quito" required></label>
-      <label>Equipo visitante<input name="visitante" maxlength="80" placeholder="Ej. Barcelona SC" required></label>
+      <label>Equipo local<input name="local" list="clubes" maxlength="80" placeholder="Ej. Liga de Quito" required></label>
+      <label>Equipo visitante<input name="visitante" list="clubes" maxlength="80" placeholder="Ej. Barcelona SC" required></label>
+      <datalist id="clubes"></datalist>
     </div>
     <label>Estadio<input name="estadio" maxlength="120" placeholder="Nombre del estadio" required></label>
     <div class="dos">
@@ -106,7 +107,28 @@
       <div><strong>Total</strong><small id="detalle"></small></div>
       <strong id="total"></strong>
     </div>
-    <p class="aclaracion">Esta selección no reserva entradas ni genera un cobro.</p>
+    <div class="pago">
+      <strong>Pago simulado</strong>
+      <label><input id="rechazar" type="checkbox"> Simular rechazo</label>
+    </div>
+    <p class="aclaracion">No se realizará ningún cobro real.</p>
+    <button class="principal" id="confirmar">Confirmar compra</button>
   </section>
+  <p role="alert" id="error-compra"></p>
   <button class="principal" id="volver">Volver a la cartelera</button>
+</dialog>
+
+<dialog id="recibo" aria-labelledby="titulo-recibo">
+  <button class="cerrar" aria-label="Cerrar comprobante">×</button>
+  <span class="etiqueta">Pago simulado aprobado</span>
+  <h2 id="titulo-recibo">Compra confirmada</h2>
+  <strong id="partido-recibo"></strong>
+  <p id="fecha-recibo"></p>
+  <div class="fila total">
+    <div><strong id="numero-recibo"></strong><small id="resumen-recibo"></small></div>
+    <strong id="importe-recibo"></strong>
+  </div>
+  <h3>Códigos de entrada</h3>
+  <ol id="codigos"></ol>
+  <button id="aceptar" class="principal">Volver a la cartelera</button>
 </dialog>

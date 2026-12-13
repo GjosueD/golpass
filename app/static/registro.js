@@ -1,4 +1,5 @@
 import { consultar } from './api.js'
+import { buscarClub } from './clubes.js'
 
 const ventana = document.querySelector('#registro')
 const formulario = document.querySelector('#alta')
@@ -9,8 +10,8 @@ formulario.oninput = () => { error.textContent = '' }
 
 function leerPartido() {
   const datos = new FormData(formulario)
-  const local = datos.get('local').trim()
-  const visitante = datos.get('visitante').trim()
+  const local = buscarClub(datos.get('local'))?.nombre || datos.get('local').trim()
+  const visitante = buscarClub(datos.get('visitante'))?.nombre || datos.get('visitante').trim()
   const estadio = datos.get('estadio').trim()
   if (!local || !visitante || !estadio) throw Error('Escribe los equipos y el estadio.')
   if (local.toLowerCase() === visitante.toLowerCase()) throw Error('Elige dos equipos distintos.')

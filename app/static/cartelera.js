@@ -1,6 +1,7 @@
 import { consultar } from './api.js'
 import { configurarRegistro } from './registro.js'
 import { mostrarLocalidades } from './seleccion.js'
+import { buscarClub } from './clubes.js'
 
 const buscar = selector => document.querySelector(selector)
 const cartelera = buscar('#cartelera')
@@ -32,9 +33,18 @@ function prepararEscudo(equipo, nombre, lado) {
   equipo.querySelector('.escudo span').textContent = siglas
   equipo.style.setProperty('--fondo', fondo)
   equipo.style.setProperty('--franja', franja)
+  const club = buscarClub(nombre)
+  if (club) {
+    const imagen = new Image()
+    imagen.className = 'escudo-real'
+    imagen.alt = ''
+    // Si el escudo no se puede cargar, se siguen viendo las iniciales.
+    imagen.onload = () => equipo.querySelector('.escudo').replaceWith(imagen)
+    imagen.src = '/static/escudos/' + club.archivo + '.png'
+  }
 }
 
-function tarjeta(evento, administrador) {
+function tarjeta(evento, administrador, compra) {
   const nodo = buscar('#tarjeta').content.cloneNode(true)
   const fechaHora = new Date(evento.inicio)
   const cuando = fecha.format(fechaHora) + '  ·  ' + hora.format(fechaHora)
@@ -57,7 +67,7 @@ function tarjeta(evento, administrador) {
       mensaje.textContent = 'El partido ya comenzó. Actualiza la cartelera.'
       return
     }
-    mostrarLocalidades(evento, cuando, administrador)
+    mostrarLocalidades(evento, cuando, administrador, compra)
   }
   return nodo
 }
@@ -84,7 +94,8 @@ export async function abrirCartelera(cuenta, cerrar) {
         consultar('partidos'), consultar(administrador ? 'administracion' : 'aficionado'),
       ])
       if (turno !== revision) return
-      cartelera.replaceChildren(...eventos.map(evento => tarjeta(evento, administrador)))
+      const compra = { cargar, cerrar, correo: cuenta.correo }
+      cartelera.replaceChildren(...eventos.map(evento => tarjeta(evento, administrador, compra)))
       mensaje.textContent = confirmacion || (eventos.length ? '' : 'Aún no hay próximos partidos.')
       buscar('#resumen').textContent = administrador
         ? `Partidos registrados: ${datos.partidos} · Aficionados: ${datos.aficionados}`

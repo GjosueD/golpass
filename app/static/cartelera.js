@@ -2,6 +2,7 @@ import { consultar } from './api.js'
 import { configurarRegistro } from './registro.js'
 import { mostrarLocalidades } from './seleccion.js'
 import { buscarClub } from './clubes.js'
+import { mostrarEntradas, mostrarVentas } from './consultas.js'
 
 const buscar = selector => document.querySelector(selector)
 const cartelera = buscar('#cartelera')
@@ -74,8 +75,14 @@ function tarjeta(evento, administrador, compra) {
 
 export function limpiarCartelera() {
   revision++
+  window.onhashchange = null
   document.querySelectorAll('dialog[open]').forEach(ventana => ventana.close())
   cartelera.replaceChildren()
+  buscar('#entradas').replaceChildren()
+  buscar('#informes').replaceChildren()
+  buscar('#partido-informe').replaceChildren()
+  buscar('#partido-informe').onchange = null
+  buscar('#indicadores').querySelectorAll('strong').forEach(dato => { dato.textContent = '' })
   buscar('#alta').reset()
   buscar('#resumen').textContent = ''
   mensaje.textContent = ''
@@ -83,13 +90,40 @@ export function limpiarCartelera() {
 
 export async function abrirCartelera(cuenta, cerrar) {
   const administrador = cuenta.rol === 'administrador'
-  buscar('#nuevo').hidden = !administrador
+  const enlace = buscar('#nav-cuenta')
+  enlace.textContent = administrador ? 'Ventas' : 'Mis entradas'
+  enlace.hash = administrador ? '#panel' : '#mis-entradas'
 
   async function cargar(confirmacion = '') {
     // Si el usuario cambió de cuenta, ignoramos los resultados de la sesión anterior.
     const turno = ++revision
+    const personal = location.hash === enlace.hash
+    const titulo = personal ? (administrador ? 'Panel de ventas' : 'Mis entradas') : 'Próximos partidos'
+    document.title = 'GolPass · ' + titulo
+    buscar('#titulo-vista').textContent = titulo
+    buscar('#categoria').textContent = personal && administrador ? 'Administración' : 'Fútbol ecuatoriano'
+    buscar('#subtitulo').textContent = !personal ? 'Hora de Ecuador continental · Precios en USD'
+      : administrador ? 'Ventas confirmadas por partido y localidad · USD' : 'Hora de Ecuador continental · Un código QR por entrada'
+    buscar('#nav-partidos').setAttribute('aria-current', personal ? 'false' : 'page')
+    enlace.setAttribute('aria-current', personal ? 'page' : 'false')
+    buscar('#nuevo').hidden = !administrador || personal
+    buscar('#filtro-ventas').hidden = !personal || !administrador
+    cartelera.hidden = personal
+    buscar('#entradas').hidden = !personal || administrador
+    buscar('#ventas').hidden = !personal || !administrador
+    mensaje.textContent = ''
+    buscar('#resumen').textContent = ''
     buscar('#recargar').disabled = true
     try {
+      if (personal) {
+        const filas = await consultar(administrador ? 'administracion/ventas' : 'entradas')
+        if (turno !== revision) return
+        if (administrador) mostrarVentas(filas)
+        else mostrarEntradas(filas)
+        if (!filas.length) mensaje.textContent = administrador
+          ? 'Aún no hay partidos registrados.' : 'Todavía no has comprado entradas.'
+        return
+      }
       const [eventos, datos] = await Promise.all([
         consultar('partidos'), consultar(administrador ? 'administracion' : 'aficionado'),
       ])
@@ -103,13 +137,18 @@ export async function abrirCartelera(cuenta, cerrar) {
     } catch (error) {
       if (turno !== revision) return
       if (error.estado === 401) return cerrar('Tu sesión venció. Vuelve a ingresar.')
-      mensaje.textContent = confirmacion + ' No se pudo cargar la cartelera. Pulsa Actualizar.'
+      mensaje.textContent = confirmacion + ' No se pudieron cargar los datos. Pulsa Actualizar.'
     } finally {
       if (turno === revision) buscar('#recargar').disabled = false
     }
   }
 
   buscar('#recargar').onclick = () => cargar()
+  window.onhashchange = () => {
+    document.querySelectorAll('dialog[open]').forEach(ventana => ventana.close())
+    window.scrollTo(0, 0)
+    cargar()
+  }
   if (administrador) configurarRegistro(cargar, cerrar)
   await cargar()
 }

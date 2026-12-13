@@ -2,6 +2,10 @@
   <header>
     <div class="ancho barra">
       <div id="logo"></div>
+      <nav aria-label="Secciones">
+        <a href="#partidos" id="nav-partidos">Partidos</a>
+        <a href="#mis-entradas" id="nav-cuenta"></a>
+      </nav>
       <div class="usuario"><strong id="saludo"></strong><span id="rol"></span></div>
       <button id="salir" aria-label="Cerrar sesión">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H4v18h5m6-14 5 5-5 5M8 12h12"/></svg>
@@ -12,14 +16,26 @@
   <div class="ancho pagina" role="main">
     <div class="cabecera">
       <div>
-        <span class="etiqueta">Fútbol ecuatoriano</span>
-        <h2>Próximos partidos</h2>
-        <p>Hora de Ecuador continental · Precios en USD</p>
+        <span class="etiqueta" id="categoria">Fútbol ecuatoriano</span>
+        <h2 id="titulo-vista">Próximos partidos</h2>
+        <p id="subtitulo">Hora de Ecuador continental · Precios en USD</p>
       </div>
       <button id="nuevo" class="accion" hidden>＋ Nuevo partido</button>
+      <label id="filtro-ventas" hidden>Partido
+        <select id="partido-informe"></select>
+      </label>
     </div>
     <div id="mensaje" role="status"></div>
     <div id="cartelera"></div>
+    <div id="entradas" hidden></div>
+    <section id="ventas" hidden>
+      <div id="indicadores">
+        <div>Entradas vendidas<strong id="vendidas"></strong></div>
+        <div>Cupos restantes<strong id="restantes"></strong></div>
+        <div>Ingresos simulados<strong id="ingresos"></strong></div>
+      </div>
+      <div id="informes"></div>
+    </section>
     <footer>
       <span id="resumen"></span>
       <button id="recargar">
@@ -29,6 +45,7 @@
     </footer>
   </div>
 </div>
+{% include "consultas.html" %}
 
 <template id="tarjeta">
   <article>
@@ -130,5 +147,6 @@
   </div>
   <h3>Códigos de entrada</h3>
   <ol id="codigos"></ol>
-  <button id="aceptar" class="principal">Volver a la cartelera</button>
+  <button id="ver-entradas" class="principal">Ver mis entradas</button>
+  <button id="aceptar">Volver a la cartelera</button>
 </dialog>

@@ -23,6 +23,10 @@ function mostrarRecibo(evento, cuando, zona, recibo) {
 }
 
 buscar('#aceptar').onclick = () => buscar('#recibo').close()
+buscar('#ver-entradas').onclick = () => {
+  buscar('#recibo').close()
+  location.hash = 'mis-entradas'
+}
 buscar('#recibo').onclose = () => buscar('#codigos').replaceChildren()
 
 export function prepararCompra(evento, cuando, { cargar, cerrar, correo }) {

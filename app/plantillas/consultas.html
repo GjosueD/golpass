@@ -1,0 +1,59 @@
+<template id="plantilla-boleto">
+  <article class="boleto">
+    <div class="banda">
+      <div class="clubes"></div>
+      <div class="encuentro">
+        <h3></h3>
+        <span class="horario"></span>
+      </div>
+    </div>
+    <div class="billete">
+      <div>
+        <span class="etiqueta"></span>
+        <strong class="localidad"></strong>
+        <p class="estadio"></p>
+        <small class="compra"></small>
+      </div>
+      <button class="ampliar" aria-label="Ampliar código QR">
+        <img class="qr" alt="Código QR de la entrada" loading="lazy">
+        <span>Ampliar QR</span>
+      </button>
+    </div>
+    <div class="pie"><code></code><strong class="importe"></strong></div>
+  </article>
+</template>
+
+<dialog id="visor" aria-labelledby="titulo-visor">
+  <button type="button" class="cerrar" aria-label="Cerrar boleto">×</button>
+  <span class="etiqueta">Entrada digital</span>
+  <h2 id="titulo-visor"></h2>
+  <strong id="zona-visor"></strong>
+  <p id="info-visor"></p>
+  <img alt="Código QR ampliado" id="qr-visor">
+  <code id="codigo-visor"></code>
+  <p id="error-qr" role="alert"></p>
+  <button type="button" class="principal" id="cerrar-visor">Volver a mis entradas</button>
+</dialog>
+
+<template id="plantilla-informe">
+  <article class="informe">
+    <div class="banda">
+      <div class="clubes"></div>
+      <div class="encuentro">
+        <h3></h3>
+        <span class="horario"></span>
+      </div>
+      <div class="recaudacion"><span>Ingresos del partido</span><strong></strong></div>
+    </div>
+    <table>
+      <thead><tr>
+        <th scope="col">Localidad</th>
+        <th scope="col">Vendidas</th>
+        <th scope="col">Disponibles</th>
+        <th scope="col">Ingresos</th>
+      </tr></thead>
+      <tbody></tbody>
+      <tfoot></tfoot>
+    </table>
+  </article>
+</template>

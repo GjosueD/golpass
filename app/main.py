@@ -9,7 +9,7 @@ from fastapi.templating import Jinja2Templates
 
 from app.base_datos import comprobar_conexion, motor
 from app.inicializar import CLAVE_DEMO, CUENTAS, preparar_base
-from app.rutas import acceso, compras, partidos
+from app.rutas import acceso, compras, consultas, partidos
 
 DEMO = os.getenv("GOLPASS_DEMO") == "1"
 
@@ -21,10 +21,11 @@ async def inicio(app: FastAPI):
     motor.dispose()
 
 
-app = FastAPI(title="GolPass", version="0.4.0", lifespan=inicio)
+app = FastAPI(title="GolPass", version="0.5.0", lifespan=inicio)
 app.include_router(acceso.router)
 app.include_router(partidos.router)
 app.include_router(compras.router)
+app.include_router(consultas.router)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 plantillas = Jinja2Templates(directory="app/plantillas")
 
@@ -49,6 +50,8 @@ async def datos_invalidos(request: Request, error: RequestValidationError):
         mensaje = "Revisa el correo y la contraseña."
     elif request.url.path == "/api/compras":
         mensaje = "Revisa la localidad, la cantidad y los datos del pago simulado."
+    elif request.url.path.startswith("/api/entradas/"):
+        mensaje = "El número de entrada no es válido."
     else:
         mensaje = "Revisa los equipos, la fecha y las tres localidades."
     return JSONResponse({"detail": mensaje}, status_code=422)

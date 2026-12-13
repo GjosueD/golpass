@@ -1,0 +1,96 @@
+nav { display: flex; gap: 24px; align-self: stretch }
+nav a {
+  display: flex; align-items: center; color: #cedbea; text-decoration: none;
+  font-size: 15px; font-weight: 600; border-bottom: 3px solid transparent; padding: 3px 4px 0
+}
+nav a:hover, nav a[aria-current="page"] { color: var(--lima) }
+nav a[aria-current="page"] { border-bottom-color: var(--lima) }
+#aceptar { width: 100%; color: var(--gris); padding: 12px 0 0 }
+#entradas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px }
+#entradas a { color: var(--marino); text-decoration: none; border-radius: 10px; justify-self: start }
+.banda {
+  background: linear-gradient(115deg, #0d2341 40%, #145353);
+  color: #fff; padding: 22px 24px; display: flex; gap: 18px; align-items: center
+}
+.clubes { display: flex; align-items: center; gap: 6px }
+.clubes:empty { display: none }
+.clubes img { width: 44px; height: 50px; object-fit: contain }
+.encuentro h3 { font-size: 19px; line-height: 1.25; margin: 0 0 5px; letter-spacing: -.02em }
+.encuentro { overflow-wrap: anywhere }
+.horario, .recaudacion span { font-size: 14px; color: #d6e2ee }
+.billete { padding: 18px 26px; display: flex; align-items: center; gap: 14px; flex: 1 }
+.billete .localidad { display: block; font-size: 26px; letter-spacing: -.035em; margin-top: 4px }
+.billete .estadio { margin: 0 0 12px; font-size: 15px; overflow-wrap: anywhere }
+.ampliar {
+  color: var(--verde); font-size: 13px; margin-left: auto;
+  padding: 3px 3px 8px; border: 1px solid #dde5ef; flex-shrink: 0
+}
+.ampliar:hover { border-color: #438e72 }
+.qr { width: 148px; height: 148px; display: block; image-rendering: pixelated }
+.boleto .pie { background: #fbfcfe }
+.boleto code { color: var(--gris); font-size: 13px; overflow-wrap: anywhere }
+.importe { font-size: 20px }
+#visor { text-align: center; width: min(94%, 465px); overflow-wrap: anywhere }
+#visor h2 { padding: 0; margin: 16px 0 8px }
+#visor p { margin: 6px 0 0 }
+#qr-visor { width: min(296px,100%); display: block; margin: 6px auto; image-rendering: pixelated }
+#codigo-visor { color: var(--gris); font-size: 14px }
+#filtro-ventas { margin: 0; max-width: min(100%, 360px) }
+#filtro-ventas select {
+  display: block; width: 100%; margin-top: 6px; padding: 12px 14px;
+  font: inherit; font-weight: 400; border-radius: 10px; border: 1px solid #c8d1dc;
+  color: var(--marino); background: white; cursor: pointer; text-overflow: ellipsis
+}
+#indicadores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 26px }
+#indicadores div {
+  padding: 20px 24px; background: white; color: var(--gris); font-weight: 600;
+  border: 1px solid #dfe6ef; border-radius: 16px; font-size: 15px
+}
+#indicadores strong { display: block; color: var(--marino); font-size: 34px; letter-spacing: -.04em }
+#indicadores div:last-child { background: #e3fac7; border-color: #d0edab; color: #235433 }
+#informes { display: grid; gap: 24px }
+.recaudacion { margin-left: auto; text-align: right; flex-shrink: 0 }
+.recaudacion strong { display: block; color: var(--lima); font-size: 22px }
+.informe table { border-collapse: collapse; table-layout: fixed; font-size: 15px; width: 100% }
+.informe :is(th,td) { padding: 13px 24px; text-align: right; overflow-wrap: anywhere }
+.informe th:first-child { text-align: left }
+.informe thead { font-size: 14px; background: #f6f9fc; color: var(--gris) }
+.informe tbody tr { border-bottom: 1px solid #e5ebf1 }
+.informe tfoot { font-weight: 700; color: var(--verde); background: #f6fbf9 }
+@media (max-width: 1000px) {
+  #entradas { grid-template-columns: 1fr }
+  .barra { gap: 18px }
+  nav { gap: 12px }
+}
+@media (max-width: 850px) {
+  .barra { flex-wrap: wrap; padding-top: 14px; row-gap: 5px }
+  nav { order: 4; width: 100%; min-height: 46px; gap: 26px }
+  .informe .banda { flex-wrap: wrap; gap: 12px }
+  .informe .encuentro { flex: 1 }
+  .recaudacion { display: none }
+  .informe :is(th,td) { padding: 12px 10px }
+  #indicadores { gap: 10px }
+  #indicadores div { padding: 14px; font-size: 13px }
+  #indicadores strong { font-size: 25px }
+}
+@media (max-width: 560px) {
+  .barra { column-gap: 10px }
+  .clubes img { width: 32px; height: 37px }
+  .banda { gap: 12px; padding: 18px 14px }
+  .encuentro h3 { font-size: 16px }
+  .horario { font-size: 13px }
+  .billete { padding: 14px; gap: 5px }
+  .billete .localidad { font-size: 22px }
+  .billete .estadio { font-size: 14px }
+  .billete .etiqueta { letter-spacing: 1px }
+  .qr { width: 111px; height: 111px }
+  .boleto code { font-size: 12px }
+  .importe { font-size: 17px }
+  #indicadores { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px }
+  #indicadores div:last-child { grid-column: span 2; display: flex; align-items: center; justify-content: space-between }
+  #indicadores div { padding: 12px }
+  .informe :is(th,td) { padding: 12px 4px; font-size: clamp(11px, 3.2vw, 14px) }
+  .informe th:first-child { padding-left: 10px }
+  .informe :is(th,td):last-child { padding-right: 10px }
+  .informe thead th:nth-child(3) { width: 27% }
+}

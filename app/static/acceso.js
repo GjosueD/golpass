@@ -16,6 +16,7 @@ function formulario(mensaje = '') {
   revision++
   cuentaActual = ''
   limpiarCartelera()
+  history.replaceState(null, '', location.pathname)
   document.title = 'GolPass · Acceso'
   entrada.hidden = false
   perfil.hidden = true

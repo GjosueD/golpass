@@ -68,7 +68,8 @@ export function prepararCompra(evento, cuando, { cargar, cerrar, correo }) {
           await cargar(error.message)
         }
       } else {
-        aviso.textContent = 'No recibimos la confirmación. Reintenta con la misma selección para evitar duplicados.'
+        const causa = error.estado ? error.message : 'No recibimos la confirmación.'
+        aviso.textContent = causa + ' Revisa Mis entradas o reintenta con la misma selección para evitar duplicados.'
       }
     } finally {
       controles.forEach(control => { control.disabled = false })

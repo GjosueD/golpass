@@ -5,7 +5,7 @@ from sqlalchemy import Connection, case, func, select
 from app.modelos import localidades, partidos
 
 
-def consultar_cartelera(conexion: Connection) -> list[dict]:
+def consultar_cartelera(conexion: Connection, partido_id: int | None = None) -> list[dict]:
     # S · Responsabilidad única. Esta consulta prepara la cartelera sin cambiar los cupos.
     orden = case({"General": 1, "Tribuna": 2, "Palco": 3}, value=localidades.c.nombre)
     consulta = (
@@ -17,6 +17,8 @@ def consultar_cartelera(conexion: Connection) -> list[dict]:
         .where(partidos.c.inicio > func.now())
         .order_by(partidos.c.inicio, partidos.c.id, orden)
     )
+    if partido_id is not None:
+        consulta = consulta.where(partidos.c.id == partido_id)
     eventos = {}
     for fila in conexion.execute(consulta).mappings():
         evento = eventos.setdefault(fila["id"], {

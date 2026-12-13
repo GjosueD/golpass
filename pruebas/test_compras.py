@@ -89,7 +89,7 @@ def test_rechazo_revierte_la_venta(navegador):
     verificar(zona, 5, 0, 0, 0)
 
 
-def test_fallo_despues_de_emitir(navegador, monkeypatch):
+def test_fallo_despues_de_emitir(navegador, monkeypatch, caplog):
     entrar(navegador, "luis")
     zona = nueva_zona()
     emitir = CajaPostgres.emitir
@@ -98,9 +98,19 @@ def test_fallo_despues_de_emitir(navegador, monkeypatch):
         emitir(caja, compra_id, cantidad)
         raise RuntimeError("Fallo de prueba tras emitir las entradas")
 
-    monkeypatch.setattr(CajaPostgres, "emitir", interrumpir)
-    assert navegador.post("/api/compras", json=pedido(zona, 2)).status_code == 500
+    datos = pedido(zona, 2)
+    with monkeypatch.context() as cambio:
+        cambio.setattr(CajaPostgres, "emitir", interrumpir)
+        error = navegador.post("/api/compras", json=datos)
+    assert error.status_code == 500
+    assert error.json()["referencia"] == error.headers["X-Request-ID"]
+    assert error.json()["referencia"] in caplog.text
+    assert "Fallo de prueba" not in error.text + caplog.text
+    assert datos["clave_solicitud"] not in caplog.text
     verificar(zona, 5, 0, 0, 0)
+    # Si la persona vuelve a intentar la operación después del fallo, solo paga una vez.
+    assert navegador.post("/api/compras", json=datos).status_code == 201
+    verificar(zona, 3, 1, 2, 4000)
 
 
 def test_permisos_compra(navegador):

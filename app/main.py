@@ -2,12 +2,12 @@ import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response, status
-from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app.base_datos import comprobar_conexion, motor
+from app.errores import instalar_manejo_errores
 from app.inicializar import CLAVE_DEMO, CUENTAS, preparar_base
 from app.rutas import acceso, compras, consultas, partidos
 
@@ -21,7 +21,7 @@ async def inicio(app: FastAPI):
     motor.dispose()
 
 
-app = FastAPI(title="GolPass", version="0.5.0", lifespan=inicio)
+app = FastAPI(title="GolPass", version="0.6.0", lifespan=inicio)
 app.include_router(acceso.router)
 app.include_router(partidos.router)
 app.include_router(compras.router)
@@ -37,24 +37,10 @@ async def cuidar_sesion(request: Request, call_next):
         origen = request.headers.get("origin")
         if origen and origen != str(request.base_url).rstrip("/"):
             return JSONResponse({"detail": "Origen no permitido."}, status_code=403)
-    respuesta = await call_next(request)
-    if not request.url.path.startswith("/static/"):
-        respuesta.headers["Cache-Control"] = "no-store"
-    return respuesta
+    return await call_next(request)
 
 
-@app.exception_handler(RequestValidationError)
-async def datos_invalidos(request: Request, error: RequestValidationError):
-    # Evitamos repetir una contraseña en pantalla cuando falta algún dato.
-    if request.url.path == "/api/sesion":
-        mensaje = "Revisa el correo y la contraseña."
-    elif request.url.path == "/api/compras":
-        mensaje = "Revisa la localidad, la cantidad y los datos del pago simulado."
-    elif request.url.path.startswith("/api/entradas/"):
-        mensaje = "El número de entrada no es válido."
-    else:
-        mensaje = "Revisa los equipos, la fecha y las tres localidades."
-    return JSONResponse({"detail": mensaje}, status_code=422)
+instalar_manejo_errores(app)
 
 
 @app.get("/", include_in_schema=False)

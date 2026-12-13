@@ -65,7 +65,10 @@ async function actualizar() {
     await abrirCartelera(cuenta, formulario)
   } catch (error) {
     if (turno !== revision) return
-    formulario(error.estado === 401 ? '' : 'No pudimos consultar tu cuenta. Intenta de nuevo.')
+    if (error.estado === 401) return formulario()
+    const detalle = error.estado ? error.message : 'No pudimos consultar tu cuenta. Intenta de nuevo.'
+    if (perfil.hidden) formulario(detalle)
+    else buscar('#mensaje').textContent = detalle
   }
 }
 
@@ -90,7 +93,7 @@ buscar('#salir').onclick = async () => {
     formulario()
   } catch (error) {
     if (error.estado === 401) formulario()
-    else buscar('#mensaje').textContent = 'No pudimos cerrar tu sesión. Intenta de nuevo.'
+    else buscar('#mensaje').textContent = error.estado ? error.message : 'No pudimos cerrar tu sesión. Intenta de nuevo.'
   }
 }
 

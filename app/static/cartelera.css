@@ -1,4 +1,5 @@
 [hidden] { display: none !important }
+#aviso, #mensaje, #error-alta, #error-compra { overflow-wrap: anywhere }
 #perfil { min-height: 100dvh; background: #f3f6fa }
 .ancho { width: min(90%, 1120px); margin-inline: auto }
 header { background: var(--marino); color: white }

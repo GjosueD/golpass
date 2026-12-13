@@ -1,0 +1,15 @@
+# Se usa junto con compose.yaml en una copia temporal de GolPass.
+services:
+  ensayo:
+    build:
+      context: .
+      dockerfile: Dockerfile.pruebas
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: golpass_defensa
+      POSTGRES_USER: golpass_defensa
+      POSTGRES_PASSWORD: solo_ensayo
+    command: ["sleep", "infinity"]

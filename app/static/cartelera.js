@@ -63,12 +63,23 @@ function tarjeta(evento, administrador, compra) {
     ? 'Agotado' : '$' + (evento.desde_centavos / 100).toFixed(2)
   const boton = nodo.querySelector('button')
   boton.textContent = administrador || agotado ? 'Ver localidades' : 'Elegir entradas'
-  boton.onclick = () => {
-    if (Date.now() >= fechaHora.getTime()) {
-      mensaje.textContent = 'El partido ya comenzó. Actualiza la cartelera.'
-      return
+  boton.onclick = async () => {
+    // Mientras mirábamos la cartelera, otra persona pudo comprar la última entrada.
+    boton.disabled = true
+    const turno = revision
+    try {
+      const actual = await consultar('partidos/' + evento.id)
+      if (turno !== revision || document.querySelector('dialog[open]')) return
+      mensaje.textContent = ''
+      mostrarLocalidades(actual, cuando, administrador, compra)
+    } catch (error) {
+      if (turno !== revision) return
+      if (error.estado === 401) return compra.cerrar('Tu sesión venció. Vuelve a ingresar.')
+      if ([404, 409].includes(error.estado)) return compra.cargar(error.message)
+      mensaje.textContent = error.estado ? error.message : 'No pudimos consultar los cupos. Intenta de nuevo.'
+    } finally {
+      boton.disabled = false
     }
-    mostrarLocalidades(evento, cuando, administrador, compra)
   }
   return nodo
 }
@@ -137,7 +148,8 @@ export async function abrirCartelera(cuenta, cerrar) {
     } catch (error) {
       if (turno !== revision) return
       if (error.estado === 401) return cerrar('Tu sesión venció. Vuelve a ingresar.')
-      mensaje.textContent = confirmacion + ' No se pudieron cargar los datos. Pulsa Actualizar.'
+      const detalle = error.estado ? error.message : 'No se pudieron cargar los datos.'
+      mensaje.textContent = [confirmacion, detalle, 'Pulsa Actualizar.'].filter(Boolean).join(' ')
     } finally {
       if (turno === revision) buscar('#recargar').disabled = false
     }

@@ -6,7 +6,10 @@ export async function consultar(ruta, metodo = 'GET', datos) {
   })
   if (respuesta.status === 204) return
   if (!respuesta.ok) {
-    const error = new Error((await respuesta.json()).detail)
+    const cuerpo = await respuesta.json().catch(() => ({}))
+    const detalle = cuerpo.detail || 'No se pudo completar la operación.'
+    const referencia = cuerpo.referencia ? ' Referencia: ' + cuerpo.referencia : ''
+    const error = new Error(detalle + referencia)
     error.estado = respuesta.status
     throw error
   }

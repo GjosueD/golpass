@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Path, Response
 
 from app.base_datos import motor
 from app.seguridad.sesiones import exigir_rol
@@ -17,7 +17,7 @@ def mis_entradas(cuenta=Depends(exigir_rol("aficionado"))):
 @router.get("/entradas/{boleto_id}/qr", summary="Ver el QR de mi entrada",
             response_class=Response,
             responses={200: {"content": {"image/png": {}}}, 404: {"description": "Sin entrada"}})
-def imagen_qr(boleto_id: int, cuenta=Depends(exigir_rol("aficionado"))):
+def imagen_qr(boleto_id: int = Path(gt=0, le=2_147_483_647), cuenta=Depends(exigir_rol("aficionado"))):
     with motor.connect() as conexion:
         codigo = codigo_propio(conexion, cuenta["id"], boleto_id)
     if codigo is None:

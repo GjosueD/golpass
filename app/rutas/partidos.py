@@ -1,11 +1,12 @@
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Path
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.exc import IntegrityError
 
 from app.base_datos import motor
+from app.modelos import partidos
 from app.seguridad.sesiones import exigir_rol, sesion_actual
 from app.servicios.partidos import consultar_cartelera, registrar_partido
 
@@ -16,6 +17,17 @@ router = APIRouter(prefix="/api", tags=["Partidos"])
 def cartelera(cuenta=Depends(sesion_actual)):
     with motor.connect() as conexion:
         return consultar_cartelera(conexion)
+
+
+@router.get("/partidos/{partido_id}", summary="Comprobar horario y cupos antes de elegir")
+def detalle(partido_id: int = Path(gt=0, le=2_147_483_647), cuenta=Depends(sesion_actual)):
+    with motor.connect() as conexion:
+        eventos = consultar_cartelera(conexion, partido_id)
+        if eventos:
+            return eventos[0]
+        if conexion.scalar(partidos.select().where(partidos.c.id == partido_id)) is None:
+            raise HTTPException(404, "No se encontró el partido.")
+        raise HTTPException(409, "El partido ya comenzó. La venta está cerrada.")
 
 
 class Localidad(BaseModel):
@@ -51,6 +63,8 @@ def crear_partido(datos: Partido, cuenta=Depends(exigir_rol("administrador"))):
             partido_id = registrar_partido(
                 conexion, datos.local, datos.visitante, datos.estadio, datos.inicio, zonas,
             )
-    except IntegrityError:
+    except IntegrityError as error:
+        if getattr(error.orig, "sqlstate", None) != "23505":
+            raise
         raise HTTPException(409, "Ya hay un partido en ese estadio a esa hora.") from None
     return {"id": partido_id}

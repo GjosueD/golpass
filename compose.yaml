@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment: &datos
+      POSTGRES_DB: ${POSTGRES_DB:-golpass}
+      POSTGRES_USER: ${POSTGRES_USER:-golpass}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-golpass_local}
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    environment:
+      <<: *datos
+      POSTGRES_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/salud', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 5
+      start_period: 10s
+
+  observabilidad:
+    image: grafana/otel-lgtm@sha256:4985d774edb38c05314eb517b929af7464340d8e025e4aff789d395ca74281f1
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+
+volumes:
+  datos:

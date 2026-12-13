@@ -16,7 +16,7 @@ from app.seguridad.sesiones import CLAVE, COOKIE
 
 @pytest.fixture
 def cliente():
-    # Evitamos que una prueba escriba partidos en la base de la demostraciÃ³n.
+    # Evitamos que una prueba escriba partidos en la base de la demostración.
     assert motor.url.database == "golpass_pruebas"
     with TestClient(app) as navegador:
         yield navegador
@@ -33,7 +33,7 @@ def ingresar(cliente, nombre):
 def nuevo_partido():
     return {
         "local": "Deportivo Norte",
-        "visitante": "AtlÃ©tico Sur",
+        "visitante": "Atlético Sur",
         "estadio": "Estadio de pruebas",
         "inicio": (datetime.now(timezone.utc) + timedelta(days=5)).isoformat(),
         "localidades": [
@@ -80,7 +80,7 @@ def test_cerrar_invalida_la_sesion_anterior(cliente):
     comprobante = cliente.cookies[COOKIE]
     assert cliente.delete("/api/sesion").status_code == 204
     assert COOKIE not in cliente.cookies
-    # El acceso debe seguir cerrado aunque el navegador recuerde la antigua sesiÃ³n.
+    # El acceso debe seguir cerrado aunque el navegador recuerde la antigua sesión.
     cliente.cookies.set(COOKIE, comprobante)
     assert cliente.get("/api/sesion").status_code == 401
 
@@ -88,7 +88,7 @@ def test_cerrar_invalida_la_sesion_anterior(cliente):
 def test_vencimiento(cliente):
     ingresar(cliente, "luis")
     datos = jwt.decode(cliente.cookies[COOKIE], CLAVE, algorithms=["HS256"])
-    # Simulamos que pasÃ³ la hora de vigencia sin hacer esperar a quien ejecuta la prueba.
+    # Simulamos que pasó la hora de vigencia sin hacer esperar a quien ejecuta la prueba.
     datos["iat"] -= 7200
     datos["exp"] -= 7200
     cliente.cookies.clear()

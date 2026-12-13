@@ -9,7 +9,7 @@ from app.base_datos import motor
 from app.seguridad.sesiones import exigir_rol
 from app.servicios.partidos import registrar_partido
 
-router = APIRouter(prefix="/api", tags=["AdministraciÃ³n"])
+router = APIRouter(prefix="/api", tags=["Administración"])
 
 
 class Localidad(BaseModel):

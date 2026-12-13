@@ -5,7 +5,7 @@ _protector = PasswordHasher()
 
 
 def proteger(clave: str) -> str:
-    # Guardamos una huella de la contraseÃ±a para poder comprobarla sin conservar el texto.
+    # Guardamos una huella de la contraseña para poder comprobarla sin conservar el texto.
     return _protector.hash(clave)
 
 

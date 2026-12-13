@@ -22,7 +22,7 @@ ENCUENTROS = [
 
 def preparar_base(demo: bool) -> None:
     with motor.begin() as conexion:
-        # Si la aplicaciÃ³n arranca dos veces a la vez, cada una espera su turno.
+        # Si la aplicación arranca dos veces a la vez, cada una espera su turno.
         conexion.execute(text("SELECT pg_advisory_xact_lock(7062026)"))
         tablas.create_all(conexion)
         if not demo:

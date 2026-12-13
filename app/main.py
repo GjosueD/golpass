@@ -30,7 +30,7 @@ plantillas = Jinja2Templates(directory="app/plantillas")
 
 @app.middleware("http")
 async def cuidar_sesion(request: Request, call_next):
-    # Solo la propia pÃ¡gina puede enviar cambios desde el navegador.
+    # Solo la propia página puede enviar cambios desde el navegador.
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         origen = request.headers.get("origin")
         if origen and origen != str(request.base_url).rstrip("/"):
@@ -43,9 +43,9 @@ async def cuidar_sesion(request: Request, call_next):
 
 @app.exception_handler(RequestValidationError)
 async def datos_invalidos(request: Request, error: RequestValidationError):
-    # Evitamos repetir una contraseÃ±a en pantalla cuando falta algÃºn dato.
+    # Evitamos repetir una contraseña en pantalla cuando falta algún dato.
     if request.url.path == "/api/sesion":
-        mensaje = "Revisa el correo y la contraseÃ±a."
+        mensaje = "Revisa el correo y la contraseña."
     else:
         mensaje = "Revisa los equipos, la fecha y las tres localidades."
     return JSONResponse({"detail": mensaje}, status_code=422)
@@ -58,11 +58,11 @@ def inicio_web(request: Request):
     })
 
 
-@app.get("/salud", summary="Comprobar la conexiÃ³n de GolPass con PostgreSQL",
+@app.get("/salud", summary="Comprobar la conexión de GolPass con PostgreSQL",
          responses={503: {"description": "La base de datos no responde"}})
 def salud(response: Response) -> dict[str, str]:
-    # La aplicaciÃ³n necesita consultar los cupos antes de aceptar una venta.
+    # La aplicación necesita consultar los cupos antes de aceptar una venta.
     if not comprobar_conexion():
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
-        return {"estado": "no disponible", "postgresql": "sin conexiÃ³n"}
+        return {"estado": "no disponible", "postgresql": "sin conexión"}
     return {"estado": "operativo", "postgresql": "conectado"}

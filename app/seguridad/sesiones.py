@@ -13,7 +13,7 @@ from app.seguridad.claves import coincide, proteger
 
 COOKIE = "golpass_sesion"
 DURACION = timedelta(minutes=60)
-# Sin una clave propia, reiniciar la aplicaciÃ³n obliga a volver a iniciar sesiÃ³n.
+# Sin una clave propia, reiniciar la aplicación obliga a volver a iniciar sesión.
 CLAVE = os.getenv("JWT_SECRET") or token_urlsafe(48)
 if len(CLAVE.encode()) < 32:
     raise RuntimeError("JWT_SECRET debe tener al menos 32 bytes.")
@@ -27,10 +27,10 @@ def autenticar(correo: str, clave: str, respuesta: Response) -> dict:
             select(usuarios).where(usuarios.c.correo == correo.strip().lower())
         ).mappings().one_or_none()
 
-    # Damos la misma respuesta para no revelar si el correo estÃ¡ registrado.
+    # Damos la misma respuesta para no revelar si el correo está registrado.
     huella = cuenta["clave_protegida"] if cuenta else _HUELLA_AUXILIAR
     if not coincide(huella, clave) or not cuenta:
-        raise HTTPException(401, "Correo o contraseÃ±a incorrectos.")
+        raise HTTPException(401, "Correo o contraseña incorrectos.")
 
     identificador = uuid4()
     ahora = datetime.now(timezone.utc)
@@ -52,7 +52,7 @@ def autenticar(correo: str, clave: str, respuesta: Response) -> dict:
 
 
 def sesion_actual(request: Request):
-    mensaje = "Inicia sesiÃ³n para continuar."
+    mensaje = "Inicia sesión para continuar."
     try:
         datos = jwt.decode(
             request.cookies.get(COOKIE, ""), CLAVE, algorithms=["HS256"],
@@ -81,14 +81,14 @@ def sesion_actual(request: Request):
 def exigir_rol(rol: str):
     def comprobar(cuenta=Depends(sesion_actual)):
         if cuenta["rol"] != rol:
-            raise HTTPException(403, "Tu cuenta no tiene permiso para esta acciÃ³n.")
+            raise HTTPException(403, "Tu cuenta no tiene permiso para esta acción.")
         return cuenta
 
     return comprobar
 
 
 def cerrar_sesion(identificador: UUID) -> None:
-    # Marcamos la sesiÃ³n como cerrada incluso si alguien conservÃ³ una copia.
+    # Marcamos la sesión como cerrada incluso si alguien conservó una copia.
     with motor.begin() as conexion:
         conexion.execute(
             sesiones.update().where(sesiones.c.id == identificador).values(revocada=func.now())

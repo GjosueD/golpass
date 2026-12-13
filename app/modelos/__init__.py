@@ -1,4 +1,4 @@
-"""Tablas de GolPass y reglas que deben respetarse en cada operaciÃ³n."""
+"""Tablas de GolPass y reglas que deben respetarse en cada operación."""
 
 from uuid import uuid4
 
@@ -55,7 +55,7 @@ localidades = Table(
     CheckConstraint("disponibles BETWEEN 0 AND capacidad"),
 )
 
-# La compra conserva el precio original aunque cambie despuÃ©s el valor de la entrada.
+# La compra conserva el precio original aunque cambie después el valor de la entrada.
 compras = Table(
     "compras", tablas,
     Column("id", Integer, primary_key=True),

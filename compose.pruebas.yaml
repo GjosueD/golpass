@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: pruebas
       POSTGRES_PASSWORD: solo_pruebas
       POSTGRES_DB: golpass_pruebas
-    # Esta base temporal se vacÃ­a cuando se detiene la prueba.
+    # Esta base temporal se vacía cuando se detiene la prueba.
     tmpfs:
       - /var/lib/postgresql/data
     healthcheck:

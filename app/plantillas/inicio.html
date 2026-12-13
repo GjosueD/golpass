@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GolPass Â· Acceso</title>
+  <title>GolPass · Acceso</title>
   <link rel="stylesheet" href="/static/estilo.css">
   <script defer src="/static/acceso.js"></script>
 </head>
@@ -21,7 +21,7 @@
         <span>Gol<b>Pass</b></span>
       </div>
       <div class="lema">
-        <span class="etiqueta">FÃºtbol ecuatoriano</span>
+        <span class="etiqueta">Fútbol ecuatoriano</span>
         <h1>Tu entrada<br>al <em>estadio.</em></h1>
       </div>
       <svg class="cancha" viewBox="0 0 650 400" aria-hidden="true">
@@ -52,22 +52,22 @@
     <section class="contenido">
       <form id="acceso" hidden>
         <span class="etiqueta">Mi cuenta</span>
-        <h2>Iniciar sesiÃ³n</h2>
-        <p>Ingresa tu correo y contraseÃ±a para continuar.</p>
-        <label for="correo">Correo electrÃ³nico</label>
+        <h2>Iniciar sesión</h2>
+        <p>Ingresa tu correo y contraseña para continuar.</p>
+        <label for="correo">Correo electrónico</label>
         <input id="correo" type="email" placeholder="nombre@correo.com" required autocomplete="username" maxlength="254">
-        <label for="clave">ContraseÃ±a</label>
+        <label for="clave">Contraseña</label>
         <div class="campo">
-          <input id="clave" type="password" placeholder="Tu contraseÃ±a" autocomplete="current-password" maxlength="256" required>
+          <input id="clave" type="password" placeholder="Tu contraseña" autocomplete="current-password" maxlength="256" required>
           <button type="button" id="mostrar">Mostrar</button>
         </div>
-        <button class="principal">Iniciar sesiÃ³n <span aria-hidden="true">â†’</span></button>
+        <button class="principal">Iniciar sesión <span aria-hidden="true">→</span></button>
         {% if cuentas %}
         <fieldset data-clave="{{ clave }}">
           <legend>Cuentas de prueba</legend>
           {% for nombre, correo, rol in cuentas %}
           <button type="button" data-correo="{{ correo }}">
-            <span>{{ nombre }}</span><small>{{ rol | capitalize }}</small><span aria-hidden="true">â†—</span>
+            <span>{{ nombre }}</span><small>{{ rol | capitalize }}</small><span aria-hidden="true">↗</span>
           </button>
           {% endfor %}
           <p>Elige una cuenta para completar el formulario.</p>
@@ -79,9 +79,9 @@
         <h2 id="saludo"></h2>
         <p id="identidad"></p>
         <div id="resumen"></div>
-        <button class="principal" id="salir">Cerrar sesiÃ³n</button>
+        <button class="principal" id="salir">Cerrar sesión</button>
       </section>
-      <p role="status" id="aviso">Consultando tu sesiÃ³nâ€¦</p>
+      <p role="status" id="aviso">Consultando tu sesión…</p>
     </section>
   </main>
 </body>

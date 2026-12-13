@@ -28,7 +28,7 @@ function formulario(mensaje = '') {
   aviso.textContent = mensaje
 }
 
-// Los botones rellenan los datos. Solo el servidor decide quÃ© permisos tiene la cuenta.
+// Los botones rellenan los datos. Solo el servidor decide qué permisos tiene la cuenta.
 document.querySelectorAll('[data-correo]').forEach(boton => {
   boton.onclick = () => {
     buscar('#correo').value = boton.dataset.correo
@@ -53,8 +53,8 @@ async function actualizar() {
     buscar('#rol').textContent = cuenta.rol
     buscar('#identidad').textContent = cuenta.correo
     buscar('#resumen').textContent = administra
-      ? `${datos.partidos} partidos registrados Â· ${datos.aficionados} aficionados`
-      : `Mis entradas Â· ${datos.entradas}`
+      ? `${datos.partidos} partidos registrados · ${datos.aficionados} aficionados`
+      : `Mis entradas · ${datos.entradas}`
     acceso.reset()
     acceso.hidden = true
     perfil.hidden = false
@@ -68,7 +68,7 @@ acceso.onsubmit = async evento => {
   evento.preventDefault()
   const boton = buscar('#acceso .principal')
   boton.disabled = true
-  aviso.textContent = 'Verificando tus datosâ€¦'
+  aviso.textContent = 'Verificando tus datos…'
   try {
     await consultar('sesion', 'POST', {correo: buscar('#correo').value, clave: campoClave.value})
     await actualizar()
@@ -85,11 +85,11 @@ buscar('#salir').onclick = async () => {
     formulario()
   } catch (error) {
     if (error.estado === 401) formulario()
-    else aviso.textContent = 'No pudimos cerrar tu sesiÃ³n. Intenta de nuevo.'
+    else aviso.textContent = 'No pudimos cerrar tu sesión. Intenta de nuevo.'
   }
 }
 
-// Al volver a la pestaÃ±a comprobamos si se cerrÃ³ la cuenta en otra ventana.
+// Al volver a la pestaña comprobamos si se cerró la cuenta en otra ventana.
 window.addEventListener('pageshow', actualizar)
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !perfil.hidden) actualizar()

@@ -16,12 +16,12 @@ class Credenciales(BaseModel):
     clave: SecretStr = Field(min_length=1, max_length=256)
 
 
-@router.post("/sesion", summary="Iniciar sesiÃ³n")
+@router.post("/sesion", summary="Iniciar sesión")
 def entrar(datos: Credenciales, response: Response):
     return autenticar(datos.correo, datos.clave.get_secret_value(), response)
 
 
-@router.delete("/sesion", status_code=204, summary="Cerrar sesiÃ³n")
+@router.delete("/sesion", status_code=204, summary="Cerrar sesión")
 def salir(cuenta=Depends(sesion_actual)):
     cerrar_sesion(cuenta["sesion_id"])
     respuesta = Response(status_code=204)
@@ -34,9 +34,9 @@ def perfil(cuenta=Depends(sesion_actual)):
     return {campo: cuenta[campo] for campo in ("nombre", "correo", "rol")}
 
 
-@router.get("/aficionado", summary="Consultar mi nÃºmero de entradas")
+@router.get("/aficionado", summary="Consultar mi número de entradas")
 def aficionado(cuenta=Depends(exigir_rol("aficionado"))):
-    # Contamos Ãºnicamente los boletos de quien iniciÃ³ sesiÃ³n.
+    # Contamos únicamente los boletos de quien inició sesión.
     with motor.connect() as conexion:
         cantidad = conexion.scalar(
             select(func.count()).select_from(boletos.join(compras))
@@ -45,7 +45,7 @@ def aficionado(cuenta=Depends(exigir_rol("aficionado"))):
     return {"entradas": cantidad}
 
 
-@router.get("/administracion", summary="Consultar el resumen de administraciÃ³n")
+@router.get("/administracion", summary="Consultar el resumen de administración")
 def administracion(cuenta=Depends(exigir_rol("administrador"))):
     with motor.connect() as conexion:
         return {

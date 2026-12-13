@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GolPass Â· Acceso</title>
+  <link rel="stylesheet" href="/static/estilo.css">
+  <script defer src="/static/acceso.js"></script>
+</head>
+<body>
+  <main>
+    <section class="portada" aria-label="GolPass">
+      <div class="marca">
+        <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
+          <g transform="rotate(-14 24 24)">
+            <path fill="currentColor" d="M4 9h40v10a5 5 0 0 0 0 10v10H4V29a5 5 0 0 0 0-10Z"/>
+            <path stroke="#0a1b32" stroke-width="3" stroke-dasharray="4 3" d="M30 9v30"/>
+            <path fill="#0a1b32" d="m18 15 2 6 6 .1-5 4 2 6-5-4-5 4 2-6-5-4 6-.1Z"/>
+          </g>
+        </svg>
+        <span>Gol<b>Pass</b></span>
+      </div>
+      <div class="lema">
+        <span class="etiqueta">FÃºtbol ecuatoriano</span>
+        <h1>Tu entrada<br>al <em>estadio.</em></h1>
+      </div>
+      <svg class="cancha" viewBox="0 0 650 400" aria-hidden="true">
+        <defs>
+          <pattern id="cesped" width="160" height="100" patternUnits="userSpaceOnUse">
+            <rect width="80" height="100" fill="#78ddc9" opacity=".06"/>
+          </pattern>
+        </defs>
+        <g transform="rotate(-17 325 210)" stroke="#5ca9ab" stroke-width="2" fill="none">
+          <rect x="-160" y="84" width="755" height="455" fill="url(#cesped)"/>
+          <path d="M218 84v455M595 180H462v263h133M595 249h-51v125h51"/>
+          <circle cx="218" cy="311" r="71"/><circle cx="218" cy="311" r="4" fill="#5ca9ab"/>
+          <path d="M462 251a72 72 0 0 0 0 121M571 84a24 24 0 0 0 24 24"/>
+          <path d="M45 287q90-152 275-74T542 168" stroke="#bffc63" stroke-width="3" stroke-dasharray="9 10"/>
+          <path d="m517 175 29-12-1 31" stroke="#bffc63" stroke-width="5"/>
+          <g fill="#bffc63" stroke="#142d42" stroke-width="6">
+            <circle cx="48" cy="283" r="15"/><circle cx="302" cy="206" r="15"/>
+          </g>
+          <path d="m337 127 22 22m0-22-22 22M113 302l22 22m0-22-22 22" stroke="#fff" stroke-width="6"/>
+        </g>
+        <g transform="translate(412 203) rotate(12)" stroke="#0d2440" stroke-width="6" stroke-linejoin="round" fill="#eef7ff">
+          <circle r="70"/>
+          <path d="m0-24 24 17-9 29h-30l-9-29Z M-20-66l20 16 20-16 M-70-4l21-15-4-25 M70-4 49-19l4-25 M-55 42l26-1 6 24 M55 42l-26-1-6 24" fill="#0d2440"/>
+          <path d="M0-50v26M-24-7l-25-12M24-7l25-12M-15 22l-14 19M15 22l14 19" fill="none"/>
+        </g>
+      </svg>
+    </section>
+    <section class="contenido">
+      <form id="acceso" hidden>
+        <span class="etiqueta">Mi cuenta</span>
+        <h2>Iniciar sesiÃ³n</h2>
+        <p>Ingresa tu correo y contraseÃ±a para continuar.</p>
+        <label for="correo">Correo electrÃ³nico</label>
+        <input id="correo" type="email" placeholder="nombre@correo.com" required autocomplete="username" maxlength="254">
+        <label for="clave">ContraseÃ±a</label>
+        <div class="campo">
+          <input id="clave" type="password" placeholder="Tu contraseÃ±a" autocomplete="current-password" maxlength="256" required>
+          <button type="button" id="mostrar">Mostrar</button>
+        </div>
+        <button class="principal">Iniciar sesiÃ³n <span aria-hidden="true">â†’</span></button>
+        {% if cuentas %}
+        <fieldset data-clave="{{ clave }}">
+          <legend>Cuentas de prueba</legend>
+          {% for nombre, correo, rol in cuentas %}
+          <button type="button" data-correo="{{ correo }}">
+            <span>{{ nombre }}</span><small>{{ rol | capitalize }}</small><span aria-hidden="true">â†—</span>
+          </button>
+          {% endfor %}
+          <p>Elige una cuenta para completar el formulario.</p>
+        </fieldset>
+        {% endif %}
+      </form>
+      <section id="perfil" hidden>
+        <span class="etiqueta" id="rol"></span>
+        <h2 id="saludo"></h2>
+        <p id="identidad"></p>
+        <div id="resumen"></div>
+        <button class="principal" id="salir">Cerrar sesiÃ³n</button>
+      </section>
+      <p role="status" id="aviso">Consultando tu sesiÃ³nâ€¦</p>
+    </section>
+  </main>
+</body>
+</html>

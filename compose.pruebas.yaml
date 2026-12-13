@@ -1,0 +1,29 @@
+# Ejecutar con docker compose -f compose.pruebas.yaml up --build --exit-code-from pruebas
+name: golpass-pruebas
+services:
+  db-pruebas:
+    image: postgres:17-alpine
+    environment: &datos
+      POSTGRES_USER: pruebas
+      POSTGRES_PASSWORD: solo_pruebas
+      POSTGRES_DB: golpass_pruebas
+    # Esta base temporal se vacÃ­a cuando se detiene la prueba.
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U pruebas -d golpass_pruebas"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  pruebas:
+    build:
+      context: .
+      dockerfile: Dockerfile.pruebas
+    environment:
+      <<: *datos
+      POSTGRES_HOST: db-pruebas
+      GOLPASS_DEMO: "1"
+    depends_on:
+      db-pruebas:
+        condition: service_healthy

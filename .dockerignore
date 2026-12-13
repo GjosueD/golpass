@@ -4,3 +4,5 @@
 !requirements.txt
 **/__pycache__/
 **/*.pyc
+!pruebas/
+!pruebas/**

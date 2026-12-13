@@ -18,6 +18,9 @@ services:
     environment:
       <<: *datos
       POSTGRES_HOST: db
+      GOLPASS_DEMO: "${GOLPASS_DEMO:-1}"
+      JWT_SECRET: "${JWT_SECRET:-}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-0}"
     depends_on:
       db:
         condition: service_healthy

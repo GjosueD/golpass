@@ -1,0 +1,47 @@
+* { box-sizing: border-box }
+:root { --marino: #0a1b32; --lima: #bcfb60; --verde: #126649; --gris: #536379 }
+body { margin: 0; color: var(--marino); font: 16px/1.45 "Segoe UI", Arial, sans-serif }
+main { display: grid; grid-template-columns: 48% 1fr; min-height: 100dvh }
+.portada {
+  color: white; position: relative; overflow: hidden; padding: 7% 10%;
+  background: radial-gradient(ellipse at 60% 100%, #145453, transparent 62%), var(--marino);
+}
+.marca { display: flex; align-items: center; gap: 10px; font: italic 900 34px Arial; letter-spacing: -2px }
+.marca svg, .marca b, em { color: var(--lima) }
+.lema { margin-top: clamp(58px, 10vh, 160px); position: relative; z-index: 1 }
+.etiqueta { font-weight: 700; font-size: 12px; letter-spacing: 2px; color: var(--verde); text-transform: uppercase }
+.lema .etiqueta { color: var(--lima); display: flex; align-items: center; gap: 12px }
+.lema .etiqueta::before { content: ""; width: 34px; height: 3px; background: currentColor }
+h1 { margin: 22px 0 0; font: 900 clamp(44px, 6.3vw, 118px)/.98 Arial; letter-spacing: -.07em }
+.cancha { width: 108%; position: absolute; bottom: -2%; right: -3%; max-height: 49% }
+.contenido { margin: auto; padding: 44px 0; width: min(82%, 420px) }
+h2 { margin: 6px 0; font-size: clamp(32px, 3vw, 46px); letter-spacing: -.05em; line-height: 1.18 }
+p { color: var(--gris); margin: 8px 0 28px }
+label { display: block; margin: 20px 0 8px; font-size: 14px; font-weight: 600 }
+input, button { font: inherit; border-radius: 10px; color: inherit }
+input { width: 100%; border: 1px solid #c8d1dc; padding: 14px }
+button { cursor: pointer; border: 0; background: none; font-weight: 600 }
+:focus-visible { outline: 3px solid #299673; outline-offset: 2px }
+.campo { position: relative }
+.campo input { padding-right: 92px }
+#mostrar { position: absolute; right: 8px; top: 0; height: 100%; font-size: 14px; color: var(--verde) }
+.principal { background: var(--marino); color: white; margin-top: 26px; padding: 14px; width: 100% }
+.principal span { margin-left: 8px; color: var(--lima); font-size: 20px }
+.principal:hover { background: #164438 }
+button:disabled { opacity: .6 }
+fieldset { border: 0; border-top: 1px solid #dde2e8; margin: 30px 0 0; padding: 12px 0 0; min-width: 0 }
+legend { margin: auto; padding: 0 14px; font-size: 14px; color: var(--gris) }
+fieldset button { width: 100%; display: flex; align-items: center; gap: 12px; font-size: 14px; margin: 6px 0; padding: 11px 14px; background: #f2f5f8 }
+fieldset button:hover { background: #e5f5eb }
+small { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--gris) }
+fieldset p { text-align: center; font-size: 13px; margin: 12px 0 0 }
+#aviso { color: #a23521; font-size: 14px; margin: 12px 0 0 }
+#resumen { padding: 20px; font-weight: 600; border-radius: 12px; background: #e5f5eb }
+@media (max-width: 780px) {
+  main { display: block }
+  .portada { padding: 20px 6% }
+  .marca { font-size: 28px }
+  .lema { display: none }
+  .cancha { width: 200px; max-height: none; bottom: -18px }
+  .contenido { width: min(88%, 420px); padding: 30px 0 }
+}

@@ -10,8 +10,9 @@ from sqlalchemy import func, select
 from app.base_datos import motor
 from app.inicializar import CLAVE_DEMO
 from app.main import app
-from app.modelos import boletos, compras, localidades
+from app.modelos import boletos, compras, localidades, usuarios
 from app.repositorios.ventas import CajaPostgres
+from app.servicios.compras import REGLAS, CompraRechazada, PagoAprobado, Pedido, comprar
 from app.servicios.partidos import registrar_partido
 
 
@@ -76,6 +77,26 @@ def test_compra_y_reintento(navegador):
     otra_zona = nueva_zona()
     assert navegador.post("/api/compras", json={**datos, "localidad_id": otra_zona}).status_code == 409
     verificar(otra_zona, 5, 0, 0, 0)
+    verificar(zona, 3, 1, 2, 4000)
+
+
+def test_regla_adicional_solo_para_una_compra(navegador):
+    # Para un partido especial probamos un límite de una entrada por compra.
+    # Los demás partidos siguen usando las reglas habituales.
+    def limite(pedido, oferta):
+        if pedido.cantidad > 1:
+            raise CompraRechazada("Solo una entrada por compra.")
+
+    zona = nueva_zona()
+    with motor.connect() as conexion:
+        ana = conexion.scalar(select(usuarios.c.id).where(usuarios.c.correo == "ana@golpass.test"))
+    solicitud = Pedido(ana, zona, 2, uuid4())
+    with pytest.raises(CompraRechazada, match="Solo una entrada"), motor.begin() as conexion:
+        comprar(solicitud, CajaPostgres(conexion), PagoAprobado(), reglas=(*REGLAS, limite))
+    verificar(zona, 5, 0, 0, 0)
+
+    with motor.begin() as conexion:
+        comprar(solicitud, CajaPostgres(conexion), PagoAprobado())
     verificar(zona, 3, 1, 2, 4000)
 
 

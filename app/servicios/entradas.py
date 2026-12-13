@@ -32,8 +32,8 @@ def codigo_propio(conexion: Connection, usuario_id: int, boleto_id: int) -> UUID
 
 
 def dibujar_qr(codigo: UUID) -> bytes:
-    # S · El dibujo se genera a partir del código ya emitido, sin cambiar la compra
-    # ni incluir el nombre o el correo del aficionado.
+    # S · Responsabilidad única. Aquí solo dibujamos el QR a partir del código.
+    # Cambiar su tamaño no modifica el precio, el cupo ni la compra.
     salida = BytesIO()
     segno.make_qr(str(codigo), error="m").save(salida, kind="png", scale=8, border=4)
     return salida.getvalue()

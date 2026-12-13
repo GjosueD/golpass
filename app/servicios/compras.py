@@ -43,7 +43,8 @@ class Pago(Protocol):
     def aprobar(self, total_centavos: int) -> bool: ...
 
 
-# L · Ambos simuladores se pueden intercambiar sin cambiar los pasos de la compra.
+# L · Sustitución de Liskov. Ambos simuladores reciben el importe y responden sí o no.
+# Podemos cambiar de simulador y la compra sigue los mismos pasos.
 class PagoAprobado:
     def aprobar(self, total_centavos: int) -> bool:
         return True
@@ -54,7 +55,8 @@ class PagoDenegado:
         return False
 
 
-# I · La venta solo pide las operaciones necesarias para emitir entradas.
+# I · Segregación de interfaces. La caja solo se ocupa de vender entradas.
+# Para cobrar no necesita saber cómo publicar partidos ni preparar informes.
 class Caja(Protocol):
     def buscar_anterior(self, pedido: Pedido) -> Recibo | None: ...
     def bloquear_localidad(self, localidad_id: int) -> Oferta: ...
@@ -76,7 +78,8 @@ def verificar_cupo(pedido: Pedido, oferta: Oferta) -> None:
         raise CompraRechazada(f"Cupo insuficiente. Entradas disponibles: {oferta.disponibles}.")
 
 
-# O · Podemos añadir reglas a esta lista sin cambiar la forma de cobrar y emitir.
+# O · Abierto/cerrado. Podemos añadir un límite por compra a la lista de reglas
+# sin cambiar los pasos para cobrar y emitir las entradas.
 REGLAS = (verificar_horario, verificar_cupo)
 
 
@@ -84,7 +87,8 @@ def comprar(
     pedido: Pedido, caja: Caja, pago: Pago,
     reglas: tuple[Callable[[Pedido, Oferta], None], ...] = REGLAS,
 ) -> tuple[Recibo, bool]:
-    # D · La venta recibe la caja y el medio de pago, sin elegir quién los proporciona.
+    # D · Inversión de dependencias. La venta recibe la caja y el medio de pago.
+    # Así podemos cambiar quién guarda la compra sin reescribir las reglas de venta.
     with paso("Comprobar reintento"):
         anterior = caja.buscar_anterior(pedido)
     if anterior:

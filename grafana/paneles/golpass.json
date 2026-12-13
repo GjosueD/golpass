@@ -1,0 +1,470 @@
+{
+  "title": "GolPass",
+  "uid": "golpass",
+  "schemaVersion": 39,
+  "version": 1,
+  "tags": [
+    "GolPass"
+  ],
+  "editable": false,
+  "description": "Compras y rendimiento de la API. Indicadores desde el arranque. Registros y trazas en el periodo seleccionado.",
+  "refresh": "5s",
+  "timezone": "America/Guayaquil",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m"
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Compras aprobadas",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "uid": "prometheus",
+        "type": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "prometheus",
+            "type": "prometheus"
+          },
+          "expr": "sum(golpass_compras_total{resultado=\"aprobada\"})",
+          "legendFormat": "Compras aprobadas",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "description": "Acumulado desde el inicio de la aplicación. Los reintentos no generan nuevas ventas."
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Entradas vendidas",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "uid": "prometheus",
+        "type": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "prometheus",
+            "type": "prometheus"
+          },
+          "expr": "sum(golpass_entradas_total)",
+          "legendFormat": "Entradas vendidas",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "description": "Acumulado desde el inicio de la aplicación. Los reintentos no generan nuevas ventas."
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Compras rechazadas",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "uid": "prometheus",
+        "type": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "prometheus",
+            "type": "prometheus"
+          },
+          "expr": "sum(golpass_compras_total{resultado=\"rechazada\"})",
+          "legendFormat": "Compras rechazadas",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "description": "Acumulado desde el inicio de la aplicación. Los reintentos no generan nuevas ventas."
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Reintentos sin duplicar",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "uid": "prometheus",
+        "type": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "prometheus",
+            "type": "prometheus"
+          },
+          "expr": "sum(golpass_compras_total{resultado=\"reintento\"})",
+          "legendFormat": "Reintentos sin duplicar",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "description": "Acumulado desde el inicio de la aplicación. Los reintentos no generan nuevas ventas."
+    },
+    {
+      "id": 5,
+      "type": "bargauge",
+      "title": "Solicitudes por respuesta HTTP",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "uid": "prometheus",
+        "type": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "Sin solicitudes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "valueMode": "color"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "prometheus",
+            "type": "prometheus"
+          },
+          "expr": "sum by (estado) (golpass_solicitudes_total)",
+          "legendFormat": "HTTP {{estado}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "description": "Valores acumulados desde el inicio del servicio. Se excluyen archivos estáticos y comprobaciones de salud."
+    },
+    {
+      "id": 6,
+      "type": "bargauge",
+      "title": "Duración media por operación",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "uid": "prometheus",
+        "type": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "ms",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "noValue": "Sin solicitudes"
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "valueMode": "color"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "prometheus",
+            "type": "prometheus"
+          },
+          "expr": "topk(6, sum by (metodo, ruta) (golpass_duracion_milliseconds_sum) / sum by (metodo, ruta) (golpass_duracion_milliseconds_count))",
+          "legendFormat": "{{metodo}} {{ruta}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "description": "Valores acumulados desde el inicio del servicio. Se excluyen archivos estáticos y comprobaciones de salud."
+    },
+    {
+      "id": 7,
+      "type": "logs",
+      "title": "Registro de compras · abre una fila para ver su traza",
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "uid": "loki",
+        "type": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "dedupStrategy": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "loki",
+            "type": "loki"
+          },
+          "expr": "{service_name=\"golpass\"} | ruta=\"/api/compras\"",
+          "queryType": "range",
+          "maxLines": 70
+        }
+      ],
+      "description": "Expande una fila y abre el enlace Trace del campo trace_id para seguir la solicitud en Tempo."
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Trazas de compra · validación, pago y PostgreSQL",
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "uid": "tempo",
+        "type": "tempo"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "tempo",
+            "type": "tempo"
+          },
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"golpass\" && name = \"POST /api/compras\" }",
+          "limit": 40,
+          "tableType": "traces",
+          "filters": []
+        }
+      ],
+      "description": "Selecciona el identificador para abrir la traza. Una compra rechazada antes de la emisión no genera boletos."
+    },
+    {
+      "id": 9,
+      "type": "logs",
+      "title": "Actividad de la API y errores de acceso",
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 7
+      },
+      "datasource": {
+        "uid": "loki",
+        "type": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "dedupStrategy": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "loki",
+            "type": "loki"
+          },
+          "expr": "{service_name=\"golpass\"} | ruta!=\"/api/compras\"",
+          "queryType": "range",
+          "maxLines": 60
+        }
+      ]
+    }
+  ]
+}

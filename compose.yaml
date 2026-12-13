@@ -21,9 +21,12 @@ services:
       GOLPASS_DEMO: "${GOLPASS_DEMO:-1}"
       JWT_SECRET: "${JWT_SECRET:-}"
       COOKIE_SECURE: "${COOKIE_SECURE:-0}"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://observabilidad:4318
     depends_on:
       db:
         condition: service_healthy
+      observabilidad:
+        condition: service_started
     ports:
       - "127.0.0.1:${APP_PORT:-8000}:8000"
     healthcheck:
@@ -35,8 +38,15 @@ services:
 
   observabilidad:
     image: grafana/otel-lgtm@sha256:4985d774edb38c05314eb517b929af7464340d8e025e4aff789d395ca74281f1
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/golpass/golpass.json
+    volumes:
+      - telemetria:/data
+      - ./grafana/paneles:/etc/golpass:ro
+      - ./grafana/proveedor.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/golpass.yaml:ro
     ports:
       - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
 
 volumes:
   datos:
+  telemetria:

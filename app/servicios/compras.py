@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from typing import Callable, Protocol
 from uuid import UUID
 
+from app.observabilidad.trazas import paso
+
 
 class CompraRechazada(Exception):
     """La compra no se puede completar y cualquier descuento debe deshacerse."""
@@ -83,22 +85,27 @@ def comprar(
     reglas: tuple[Callable[[Pedido, Oferta], None], ...] = REGLAS,
 ) -> tuple[Recibo, bool]:
     # D · La venta recibe la caja y el medio de pago, sin elegir quién los proporciona.
-    anterior = caja.buscar_anterior(pedido)
+    with paso("Comprobar reintento"):
+        anterior = caja.buscar_anterior(pedido)
     if anterior:
         if (anterior.localidad_id, anterior.cantidad) != (pedido.localidad_id, pedido.cantidad):
             raise CompraRechazada("Este intento ya corresponde a otra compra.")
         return anterior, False
 
-    oferta = caja.bloquear_localidad(pedido.localidad_id)
-    for regla in reglas:
-        regla(pedido, oferta)
+    with paso("Validar horario y cupo"):
+        oferta = caja.bloquear_localidad(pedido.localidad_id)
+        for regla in reglas:
+            regla(pedido, oferta)
 
     # El precio siempre viene de la localidad que acabamos de consultar.
     total = oferta.precio_centavos * pedido.cantidad
-    compra_id = caja.registrar(pedido, oferta.precio_centavos)
-    if not pago.aprobar(total):
-        raise CompraRechazada("Pago simulado rechazado. No se descontaron entradas.")
-    codigos = caja.emitir(compra_id, pedido.cantidad)
+    with paso("Descontar cupo y registrar venta"):
+        compra_id = caja.registrar(pedido, oferta.precio_centavos)
+    with paso("Pago simulado"):
+        if not pago.aprobar(total):
+            raise CompraRechazada("Pago simulado rechazado. No se descontaron entradas.")
+    with paso("Emitir entradas"):
+        codigos = caja.emitir(compra_id, pedido.cantidad)
     return Recibo(
         compra_id, pedido.localidad_id, pedido.cantidad, oferta.precio_centavos, total, codigos,
     ), True

@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import InterfaceError, OperationalError, TimeoutError as EsperaAgotada
 from starlette.exceptions import HTTPException
 
+from app.observabilidad.trazas import anotar_venta
 from app.servicios.compras import CompraRechazada, LocalidadInexistente
 
 registro = logging.getLogger("golpass.errores")
@@ -44,6 +45,8 @@ def respuesta(estado: int, detalle: str) -> JSONResponse:
 def instalar_manejo_errores(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def datos_invalidos(request: Request, error: RequestValidationError):
+        if request.url.path == "/api/compras":
+            anotar_venta(motivo="datos inválidos")
         return respuesta(422, mensaje_validacion(request, error))
 
     @app.exception_handler(HTTPException)
@@ -56,12 +59,13 @@ def instalar_manejo_errores(app: FastAPI) -> None:
 
     @app.exception_handler(CompraRechazada)
     async def venta_rechazada(request: Request, error: CompraRechazada):
+        anotar_venta(motivo=str(error))
         return respuesta(404 if isinstance(error, LocalidadInexistente) else 409, str(error))
 
     @app.middleware("http")
     async def identificar_solicitud(request: Request, call_next):
         # La referencia permite encontrar el fallo sin guardar credenciales ni códigos QR.
-        referencia = uuid4().hex
+        referencia = getattr(request.state, "referencia", None) or uuid4().hex
         request.state.referencia = referencia
         try:
             resultado = await call_next(request)

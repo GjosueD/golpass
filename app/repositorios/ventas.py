@@ -3,6 +3,7 @@ from uuid import UUID
 from sqlalchemy import Connection, func, select
 
 from app.modelos import boletos, compras, localidades, partidos, usuarios
+from app.observabilidad.trazas import anotar_venta
 from app.servicios.compras import LocalidadInexistente, Oferta, Pedido, Recibo
 
 
@@ -15,12 +16,15 @@ class CajaPostgres:
         self.conexion.execute(
             select(usuarios.c.id).where(usuarios.c.id == pedido.usuario_id).with_for_update()
         )
-        anterior = self.conexion.execute(select(compras).where(
+        anterior = self.conexion.execute(select(
+            compras, localidades.c.nombre, localidades.c.partido_id,
+        ).select_from(compras.join(localidades)).where(
             compras.c.usuario_id == pedido.usuario_id,
             compras.c.clave_solicitud == pedido.clave_solicitud,
         )).mappings().first()
         if anterior is None:
             return None
+        anotar_venta(partido=anterior["partido_id"], localidad=anterior["nombre"])
 
         codigos = self.conexion.scalars(
             select(boletos.c.codigo).where(boletos.c.compra_id == anterior["id"])
@@ -39,6 +43,7 @@ class CajaPostgres:
         ).mappings().first()
         if zona is None:
             raise LocalidadInexistente("No se encontró la localidad.")
+        anotar_venta(partido=zona["partido_id"], localidad=zona["nombre"])
         # Se comprueba la hora después de la espera para no vender fuera de plazo.
         iniciado = self.conexion.scalar(
             select(partidos.c.inicio <= func.clock_timestamp())

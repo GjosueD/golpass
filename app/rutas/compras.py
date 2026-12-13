@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.base_datos import motor
+from app.observabilidad.trazas import anotar_venta, paso
 from app.repositorios.ventas import CajaPostgres
 from app.seguridad.sesiones import exigir_rol
 from app.servicios.compras import (
@@ -31,9 +32,10 @@ def confirmar(datos: SolicitudCompra, response: Response,
               cuenta=Depends(exigir_rol("aficionado"))) -> Recibo:
     pedido = Pedido(cuenta["id"], datos.localidad_id, datos.cantidad, datos.clave_solicitud)
     pago = PagoAprobado() if datos.pago == "aprobado" else PagoDenegado()
+    anotar_venta(cantidad=pedido.cantidad, localidad_id=pedido.localidad_id)
     # Atomicidad. Solo se confirma la venta cuando el pago y todos los boletos
     # están listos. Si algo falla, también se devuelve el cupo descontado.
-    with motor.begin() as conexion:
+    with paso("Procesar compra"), motor.begin() as conexion:
         recibo, nueva = comprar(pedido, CajaPostgres(conexion), pago)
     if not nueva:
         # Solo se guardan compras aprobadas. Un rechazo con la misma clave

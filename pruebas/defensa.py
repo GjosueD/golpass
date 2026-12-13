@@ -6,6 +6,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from threading import Barrier
+from time import monotonic, sleep
 from uuid import uuid4
 
 import httpx
@@ -16,6 +17,7 @@ from app.inicializar import CLAVE_DEMO
 from app.modelos import boletos, compras
 
 RESUMEN = Path("/tmp/resultado-golpass.json")
+TRAZAS = Path("/tmp/trazas-golpass.json")
 
 
 @contextmanager
@@ -113,6 +115,11 @@ def test_antes():
         assert final["cupos"] == {"General": 10, "Tribuna": 3, "Palco": 0}
         assert (final["compras"], final["boletos"], final["ingresos"]) == (2, 3, 7500)
         RESUMEN.write_text(json.dumps(final), encoding="utf8")
+        # Guardamos las referencias para localizar las mismas dos solicitudes en Grafana.
+        TRAZAS.write_text(json.dumps({
+            "aprobada": primera.headers["X-Request-ID"],
+            "rechazada": rechazo.headers["X-Request-ID"],
+        }), encoding="utf8")
 
 
 def test_sin_conexion():
@@ -129,3 +136,48 @@ def test_despues():
     assert antes.pop("inicio") != despues.pop("inicio")
     assert antes == despues
     print("  Reinicio confirmado. Se conservaron los cupos, las ventas y los tres códigos originales.")
+
+
+def comprobar_panel(grafana, referencias):
+    panel = grafana.get("dashboards/uid/golpass").raise_for_status().json()["dashboard"]
+    assert {"loki", "tempo", "prometheus"} <= {p["datasource"]["uid"] for p in panel["panels"]}
+
+    def consultar(ruta, **parametros):
+        return grafana.get("datasources/proxy/uid/" + ruta, params=parametros).raise_for_status().json()
+
+    medidas = consultar("prometheus/api/v1/query", query="golpass_compras_total or golpass_entradas_total")
+    totales = {
+        fila["metric"].get("resultado", "entradas"): int(fila["value"][1])
+        for fila in medidas["data"]["result"]
+    }
+    assert totales == {"aprobada": 2, "rechazada": 4, "reintento": 1, "error": 0, "entradas": 3}
+
+    registros = consultar("loki/loki/api/v1/query_range", query='{service_name="golpass"} | ruta="/api/compras"')
+    eventos = {fila["stream"]["trace_id"]: fila["stream"]["resultado"] for fila in registros["data"]["result"]}
+    for resultado, referencia in referencias.items():
+        assert eventos.get(referencia) == resultado
+        traza = consultar("tempo/api/traces/" + referencia)
+        pasos = {
+            paso["name"] for lote in traza["batches"]
+            for grupo in lote["scopeSpans"] for paso in grupo["spans"]
+        }
+        assert {"POST /api/compras", "Validar horario y cupo", "PostgreSQL · UPDATE", "Pago simulado"} <= pasos
+        assert ("Emitir entradas" in pasos) == (resultado == "aprobada")
+
+
+def test_observabilidad():
+    referencias = json.loads(TRAZAS.read_text(encoding="utf8"))
+    # Cada fuente se actualiza a su ritmo. Esperamos hasta que las tres muestren las mismas compras.
+    limite = monotonic() + 45
+    with httpx.Client(base_url="http://observabilidad:3000/api/", timeout=5) as grafana:
+        while True:
+            try:
+                comprobar_panel(grafana, referencias)
+                break
+            except (AssertionError, httpx.HTTPError, KeyError):
+                if monotonic() >= limite:
+                    raise
+                sleep(2)
+    print("\nGRAFANA | 2 compras aprobadas · 3 entradas · 4 rechazos · 1 reintento")
+    for resultado, referencia in referencias.items():
+        print(f"  Compra {resultado} en Loki y Tempo · {referencia}")

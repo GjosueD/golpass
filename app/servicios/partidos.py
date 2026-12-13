@@ -1,8 +1,39 @@
 from datetime import datetime
 
-from sqlalchemy import Connection
+from sqlalchemy import Connection, case, func, select
 
 from app.modelos import localidades, partidos
+
+
+def consultar_cartelera(conexion: Connection) -> list[dict]:
+    # S · Responsabilidad única. Esta consulta prepara la cartelera sin cambiar los cupos.
+    orden = case({"General": 1, "Tribuna": 2, "Palco": 3}, value=localidades.c.nombre)
+    consulta = (
+        select(
+            partidos, localidades.c.id.label("localidad_id"), localidades.c.nombre,
+            localidades.c.precio_centavos, localidades.c.disponibles,
+        )
+        .join_from(partidos, localidades)
+        .where(partidos.c.inicio > func.now())
+        .order_by(partidos.c.inicio, partidos.c.id, orden)
+    )
+    eventos = {}
+    for fila in conexion.execute(consulta).mappings():
+        evento = eventos.setdefault(fila["id"], {
+            "id": fila["id"], "local": fila["local"], "visitante": fila["visitante"],
+            "inicio": fila["inicio"], "estadio": fila["estadio"], "localidades": [],
+        })
+        evento["localidades"].append({
+            "id": fila["localidad_id"], "nombre": fila["nombre"],
+            "precio_centavos": fila["precio_centavos"], "disponibles": fila["disponibles"],
+        })
+    for evento in eventos.values():
+        # El precio anunciado debe corresponder a una entrada que todavía se pueda elegir.
+        evento["desde_centavos"] = min(
+            (zona["precio_centavos"] for zona in evento["localidades"] if zona["disponibles"]),
+            default=None,
+        )
+    return list(eventos.values())
 
 
 def registrar_partido(

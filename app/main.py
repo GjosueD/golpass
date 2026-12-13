@@ -21,7 +21,7 @@ async def inicio(app: FastAPI):
     motor.dispose()
 
 
-app = FastAPI(title="GolPass", version="0.2.0", lifespan=inicio)
+app = FastAPI(title="GolPass", version="0.3.0", lifespan=inicio)
 app.include_router(acceso.router)
 app.include_router(partidos.router)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")

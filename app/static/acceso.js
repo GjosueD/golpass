@@ -1,25 +1,23 @@
+import { consultar } from './api.js'
+import { abrirCartelera, limpiarCartelera } from './cartelera.js'
+
 const buscar = selector => document.querySelector(selector)
 const acceso = buscar('#acceso')
 const perfil = buscar('#perfil')
 const aviso = buscar('#aviso')
 const campoClave = buscar('#clave')
 
-async function consultar(ruta, metodo = 'GET', datos) {
-  const respuesta = await fetch('/api/' + ruta, {
-    method: metodo,
-    headers: datos ? {'Content-Type': 'application/json'} : {},
-    body: JSON.stringify(datos),
-  })
-  if (respuesta.status === 204) return
-  if (!respuesta.ok) {
-    const error = new Error((await respuesta.json()).detail)
-    error.estado = respuesta.status
-    throw error
-  }
-  return respuesta.json()
-}
+const entrada = buscar('#entrada')
+buscar('#logo').append(buscar('.marca').cloneNode(true))
+let cuentaActual = ''
+let revision = 0
 
 function formulario(mensaje = '') {
+  revision++
+  cuentaActual = ''
+  limpiarCartelera()
+  document.title = 'GolPass · Acceso'
+  entrada.hidden = false
   perfil.hidden = true
   acceso.hidden = false
   acceso.reset()
@@ -45,21 +43,27 @@ buscar('#mostrar').onclick = evento => {
 }
 
 async function actualizar() {
+  const turno = ++revision
   try {
     const cuenta = await consultar('sesion')
-    const administra = cuenta.rol === 'administrador'
-    const datos = await consultar(administra ? 'administracion' : 'aficionado')
-    buscar('#saludo').textContent = 'Hola, ' + cuenta.nombre.split(' ')[0]
+    if (turno !== revision) return
+    if (cuentaActual !== cuenta.correo + cuenta.rol) {
+      limpiarCartelera()
+      cuentaActual = cuenta.correo + cuenta.rol
+    } else if (document.querySelector('dialog[open]')) {
+      return
+    }
+    buscar('#saludo').textContent = cuenta.nombre
     buscar('#rol').textContent = cuenta.rol
-    buscar('#identidad').textContent = cuenta.correo
-    buscar('#resumen').textContent = administra
-      ? `${datos.partidos} partidos registrados · ${datos.aficionados} aficionados`
-      : `Mis entradas · ${datos.entradas}`
+    document.title = 'GolPass · Cartelera'
+    entrada.hidden = true
     acceso.reset()
     acceso.hidden = true
     perfil.hidden = false
     aviso.textContent = ''
+    await abrirCartelera(cuenta, formulario)
   } catch (error) {
+    if (turno !== revision) return
     formulario(error.estado === 401 ? '' : 'No pudimos consultar tu cuenta. Intenta de nuevo.')
   }
 }
@@ -85,7 +89,7 @@ buscar('#salir').onclick = async () => {
     formulario()
   } catch (error) {
     if (error.estado === 401) formulario()
-    else aviso.textContent = 'No pudimos cerrar tu sesión. Intenta de nuevo.'
+    else buscar('#mensaje').textContent = 'No pudimos cerrar tu sesión. Intenta de nuevo.'
   }
 }
 

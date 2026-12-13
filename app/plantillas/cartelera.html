@@ -1,0 +1,112 @@
+<div id="perfil" hidden>
+  <header>
+    <div class="ancho barra">
+      <div id="logo"></div>
+      <div class="usuario"><strong id="saludo"></strong><span id="rol"></span></div>
+      <button id="salir" aria-label="Cerrar sesión">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H4v18h5m6-14 5 5-5 5M8 12h12"/></svg>
+        <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </header>
+  <div class="ancho pagina" role="main">
+    <div class="cabecera">
+      <div>
+        <span class="etiqueta">Fútbol ecuatoriano</span>
+        <h2>Próximos partidos</h2>
+        <p>Hora de Ecuador continental · Precios en USD</p>
+      </div>
+      <button id="nuevo" class="accion" hidden>＋ Nuevo partido</button>
+    </div>
+    <div id="mensaje" role="status"></div>
+    <div id="cartelera"></div>
+    <footer>
+      <span id="resumen"></span>
+      <button id="recargar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11A8 8 0 1 0 18 17M20 4v7h-7"/></svg>
+        Actualizar
+      </button>
+    </footer>
+  </div>
+</div>
+
+<template id="tarjeta">
+  <article>
+    <div class="duelo">
+      <time></time>
+      <div class="rivales">
+        {% for lado in ['local', 'visitante'] %}
+        {% if not loop.first %}<span class="versus">VS</span>{% endif %}
+        <div class="equipo">
+          <div class="escudo" aria-hidden="true"><span></span></div>
+          <h3></h3>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="sede">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+      </svg>
+      <span></span>
+    </div>
+    <div class="pie">
+      <div class="precio"><small>Desde</small><strong></strong></div>
+      <button class="accion"></button>
+    </div>
+  </article>
+</template>
+
+<dialog id="registro" aria-labelledby="titulo-alta">
+  <button type="button" class="cerrar" aria-label="Cerrar formulario">×</button>
+  <form id="alta">
+    <span class="etiqueta">Administración</span>
+    <h2 id="titulo-alta">Nuevo partido</h2>
+    <div class="dos">
+      <label>Equipo local<input name="local" maxlength="80" placeholder="Ej. Liga de Quito" required></label>
+      <label>Equipo visitante<input name="visitante" maxlength="80" placeholder="Ej. Barcelona SC" required></label>
+    </div>
+    <label>Estadio<input name="estadio" maxlength="120" placeholder="Nombre del estadio" required></label>
+    <div class="dos">
+      <label>Fecha<input type="date" name="fecha" required></label>
+      <label>Hora de Ecuador (UTC−5)<input type="time" name="hora" required></label>
+    </div>
+    <div class="tabla">
+      <strong>Localidad</strong><strong>Precio (USD)</strong><strong>Cupo</strong>
+      {% for zona in ['General', 'Tribuna', 'Palco'] %}
+      <span>{{ zona }}</span>
+      <input type="number" min="0.01" max="21474836.47" step="0.01" placeholder="0.00"
+             name="precio{{ zona }}" aria-label="Precio de {{ zona }}" required>
+      <input type="number" min="1" max="2147483647" step="1" placeholder="0"
+             name="cupo{{ zona }}" aria-label="Cupo de {{ zona }}" required>
+      {% endfor %}
+    </div>
+    <p id="error-alta" role="alert"></p>
+    <button class="principal">Publicar partido</button>
+  </form>
+</dialog>
+
+<dialog id="seleccion" aria-labelledby="titulo-seleccion">
+  <button class="cerrar" aria-label="Cerrar selección">×</button>
+  <span class="etiqueta">Localidades</span>
+  <h2 id="titulo-seleccion"></h2>
+  <p id="datos-evento"></p>
+  <div id="opciones"></div>
+  <section id="calculo">
+    <div class="fila">
+      <strong>Cantidad</strong>
+      <div class="contador">
+        <button id="menos" aria-label="Quitar una entrada">−</button>
+        <input type="number" id="cantidad" min="1" step="1" required aria-label="Cantidad de entradas">
+        <button id="mas" aria-label="Agregar una entrada">+</button>
+      </div>
+    </div>
+    <p id="limite" role="alert"></p>
+    <div class="fila total" aria-live="polite">
+      <div><strong>Total</strong><small id="detalle"></small></div>
+      <strong id="total"></strong>
+    </div>
+    <p class="aclaracion">Esta selección no reserva entradas ni genera un cobro.</p>
+  </section>
+  <button class="principal" id="volver">Volver a la cartelera</button>
+</dialog>

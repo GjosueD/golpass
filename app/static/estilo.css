@@ -36,7 +36,6 @@ fieldset button:hover { background: #e5f5eb }
 small { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--gris) }
 fieldset p { text-align: center; font-size: 13px; margin: 12px 0 0 }
 #aviso { color: #a23521; font-size: 14px; margin: 12px 0 0 }
-#resumen { padding: 20px; font-weight: 600; border-radius: 12px; background: #e5f5eb }
 @media (max-width: 780px) {
   main { display: block }
   .portada { padding: 20px 6% }

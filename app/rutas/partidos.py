@@ -6,10 +6,16 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validato
 from sqlalchemy.exc import IntegrityError
 
 from app.base_datos import motor
-from app.seguridad.sesiones import exigir_rol
-from app.servicios.partidos import registrar_partido
+from app.seguridad.sesiones import exigir_rol, sesion_actual
+from app.servicios.partidos import consultar_cartelera, registrar_partido
 
-router = APIRouter(prefix="/api", tags=["Administración"])
+router = APIRouter(prefix="/api", tags=["Partidos"])
+
+
+@router.get("/partidos", summary="Consultar los próximos partidos y sus localidades")
+def cartelera(cuenta=Depends(sesion_actual)):
+    with motor.connect() as conexion:
+        return consultar_cartelera(conexion)
 
 
 class Localidad(BaseModel):
@@ -46,5 +52,5 @@ def crear_partido(datos: Partido, cuenta=Depends(exigir_rol("administrador"))):
                 conexion, datos.local, datos.visitante, datos.estadio, datos.inicio, zonas,
             )
     except IntegrityError:
-        raise HTTPException(409, "Conflicto con los datos de un partido existente.") from None
+        raise HTTPException(409, "Ya hay un partido en ese estadio a esa hora.") from None
     return {"id": partido_id}

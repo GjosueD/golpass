@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GolPass · Acceso</title>
   <link rel="stylesheet" href="/static/estilo.css">
-  <script defer src="/static/acceso.js"></script>
+  <link rel="stylesheet" href="/static/cartelera.css">
+  <script type="module" src="/static/acceso.js"></script>
 </head>
 <body>
-  <main>
+  <main id="entrada">
     <section class="portada" aria-label="GolPass">
       <div class="marca">
         <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
@@ -74,15 +75,9 @@
         </fieldset>
         {% endif %}
       </form>
-      <section id="perfil" hidden>
-        <span class="etiqueta" id="rol"></span>
-        <h2 id="saludo"></h2>
-        <p id="identidad"></p>
-        <div id="resumen"></div>
-        <button class="principal" id="salir">Cerrar sesión</button>
-      </section>
       <p role="status" id="aviso">Consultando tu sesión…</p>
     </section>
   </main>
+  {% include "cartelera.html" %}
 </body>
 </html>
